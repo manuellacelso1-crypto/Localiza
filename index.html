@@ -456,5 +456,26 @@ const foto4=p=>`<img src="${p[2]?"7B6C5039-A213-4E48-868F-367ABD61C450.png":"D60
 $("perfis").innerHTML=PERFIS.map(p=>`<button data-p="${p[0]}">${foto4(p)}${p[0]}</button>`).join("");
 entrar=n=>{logado=n;set("perfil",n);const p=PERFIS.find(x=>x[0]===n);$("eu").innerHTML=p?foto4(p)+p[0]:"Perfil";$("pd").close()};
 if(logado)entrar(logado),$("pd").close();
+</script><script>
+const css3=document.createElement("style");css3.textContent=`
+body{background:linear-gradient(180deg,#0a2a7a 0,#1447c8 180px,#eef4fc 320px)}
+header{background:transparent;box-shadow:none;color:#fff}
+header h1{color:#fff;font-style:italic;font-weight:900;letter-spacing:-1px}
+header h1::before{content:"DJE EXPRESS";display:block;font-size:13px;letter-spacing:3px;font-style:italic;color:#bcd6ff}
+header select,header button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+header select option{color:#08131c}
+#eu{background:#fff;color:#0a2a7a;font-weight:800}
+main{padding-top:6px}
+#q{border:none;box-shadow:0 10px 30px rgba(10,42,122,.25);border-radius:20px;font-size:18px}
+#chips button{background:#fff;color:#0a2a7a;font-weight:700;border:1px solid #d7e5f7}
+#chips button.on{background:#1447c8;color:#fff}
+article{background:#fff;border:1px solid #e1ecfa;border-left:8px solid #1447c8;border-radius:20px;box-shadow:0 6px 20px rgba(10,42,122,.08)}
+article h3{color:#0a2a7a}
+#fab,#chatbtn{background:linear-gradient(135deg,#0a2a7a,#1d9bf0);color:#fff;border:none;box-shadow:0 10px 26px rgba(10,42,122,.4);font-weight:800}
+dialog{border-radius:26px}
+dialog h2{color:#0a2a7a;font-style:italic}
+.bairro{background:#fff;border:1px solid #e1ecfa;box-shadow:0 4px 14px rgba(10,42,122,.06)}
+#loc h2{color:#0a2a7a;font-style:italic}
+`;document.head.append(css3);
 </script></body>
 </html>
