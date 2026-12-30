@@ -8,7 +8,7 @@ document.head.appendChild(s);
 var d=document.createElement("div");
 d.innerHTML='<button id="djeBtn">☰</button><nav id="djeMenu"><button data-p="home">🏠 Tela inicial</button><button data-p="apps">📱 Aplicativos</button><button data-p="search">🔎 Pesquisa</button></nav><section class="djePage" id="djeHome"><img src="D6B66B78-32B2-4E61-830A-64B2CD84C416.png"><h1>DJE EXPRESS</h1><a class="insta" href="https://www.instagram.com/dje.express" target="_blank">📷 @dje.express</a><a href="'+anjun+'" target="_blank">Login Anjun</a><a href="'+imile+'" target="_blank">Login iMile</a></section><section class="djePage" id="djeApps" style="display:none"><h1>Aplicativos</h1><a href="'+anjun+'" target="_blank">📦 Anjun Express Nova</a><a href="'+imile+'" target="_blank">📦 iMile - Rider Delivery</a></section>';
 document.body.appendChild(d);
-var menu=document.getElementById("djeMenu");
+var menu=document.getElementById("djeMenu");menu.style.background="url(18a2d90d-29f9-105d-917e-0ebbf93d4c52.jpeg) center/cover";var im=menu.querySelector("img");if(im)im.remove();
 document.getElementById("djeBtn").onclick=function(){menu.classList.toggle("open")};
 menu.querySelectorAll("button").forEach(function(b){b.onclick=function(){var p=b.dataset.p;document.getElementById("djeHome").style.display=p=="home"?"block":"none";document.getElementById("djeApps").style.display=p=="apps"?"block":"none";menu.classList.remove("open")}});
 })();
