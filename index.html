@@ -398,5 +398,49 @@ lerImagem=async(blob,codigo)=>{
   mostrar({rua,numero,bairro,cidade,cep},codigo);
  }catch{if(id===pedido)st("Não consegui ler agora. Confira a internet e tente de novo, ou digite o endereço.")}
 };
+</script> <script>
+const css=document.createElement("style");css.textContent=`
+body{font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(180deg,#e8f1fb,var(--bg) 220px)}
+header{background:transparent;backdrop-filter:blur(10px)}
+h1{font-size:24px;letter-spacing:-.5px}
+select,button,input,.file{border:1px solid var(--ln);border-radius:16px;box-shadow:0 2px 8px rgba(13,27,38,.07)}
+#q{border:2px solid #1447c8;border-radius:18px}
+.main,.on{background:linear-gradient(135deg,#1447c8,#1d9bf0)!important;color:#fff!important;border-color:transparent!important}
+article{border:1px solid var(--ln);border-left:8px solid hsl(var(--h) 80% var(--l));border-radius:20px;box-shadow:0 4px 16px rgba(13,27,38,.08);padding:16px}
+#chips button{border-radius:999px}
+#fab{border-radius:999px;padding:8px 22px;box-shadow:0 8px 24px rgba(20,71,200,.35)}
+dialog{border:none;border-radius:24px;box-shadow:0 16px 48px rgba(0,0,0,.25)}
+.bairro{border-radius:18px}
+#chatbtn{position:fixed;left:16px;bottom:0;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:60px;border-radius:999px;z-index:6}
+#msgs{display:grid;gap:8px;max-height:46vh;overflow:auto;margin:12px 0}
+.msg{padding:10px 14px;border-radius:18px;max-width:88%;white-space:pre-wrap}
+.eu2{background:#1447c8;color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.ele{background:var(--card);border:1px solid var(--ln);justify-self:start;border-bottom-left-radius:6px}
+`;document.head.append(css);
+const robo=document.querySelector("#loc svg");
+if(robo)robo.outerHTML='<img src="D6B66B78-32B2-4E61-830A-64B2CD84C416.png" alt="Robô LOCALIZA" style="display:block;margin:auto;width:190px;height:190px;object-fit:cover;border-radius:32px;box-shadow:0 10px 30px rgba(20,71,200,.25)">';
+const foto2=([,c,f])=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${c}"/>${f?'<path d="M17 28q-8 14 0 22l7-6zM47 28q8 14 0 22l-7-6z" fill="#4a2c1d"/>':''}<path d="M12 64q2-18 20-18t20 18z" fill="#1447c8"/><text x="32" y="59" text-anchor="middle" font-size="8" font-weight="900" font-style="italic" fill="#fff">DJE</text><circle cx="32" cy="32" r="13" fill="#e8b48c"/><path d="M16 29q0-21 16-21t16 21z" fill="#fff"/><path d="M18 25h28v5H18z" fill="#08131c"/><circle cx="27" cy="35" r="1.8" fill="#08131c"/><circle cx="37" cy="35" r="1.8" fill="#08131c"/><path d="M27 40q5 4 10 0" fill="none" stroke="#08131c" stroke-width="2"/></svg>`;
+$("perfis").innerHTML=PERFIS.map(p=>`<button data-p="${p[0]}">${foto2(p)}${p[0]}</button>`).join("");
+entrar=n=>{logado=n;set("perfil",n);const p=PERFIS.find(x=>x[0]===n);$("eu").innerHTML=p?foto2(p)+p[0]:"Perfil";$("pd").close()};
+if(logado)entrar(logado),$("pd").close();
+const cb=document.createElement("button");cb.id="chatbtn";cb.className="main";cb.textContent="💬 Conversar";document.body.append(cb);
+const cd=document.createElement("dialog");cd.innerHTML=`<h2>💬 Conversar com o LOCALIZA</h2><div id="msgs"></div><div class="row"><input id="cmsg" placeholder="Ex.: qual bairro é a Rua Santana, 100?" autocomplete="off"><button id="cenv" class="main">Enviar</button></div><p><button id="cfechar">Fechar</button></p>`;document.body.append(cd);
+const fala=(t,eu)=>{const d=document.createElement("div");d.className="msg "+(eu?"eu2":"ele");d.textContent=t;$("msgs").append(d);$("msgs").scrollTop=99999};
+cb.onclick=()=>{cd.showModal();if(!$("msgs").children.length)fala("Oi"+(logado?", "+logado:"")+"! Me pergunta o bairro de uma rua, quantos pacotes você contou hoje, ou as ruas de um bairro.");$("cmsg").focus()};
+$("cfechar").onclick=()=>cd.close();
+function responder(t){
+ const n=norm(t);
+ if(/^(oi|ola|bom dia|boa tarde|boa noite)\b/.test(n))return "Oi! Me manda uma rua com número que eu te digo o bairro.";
+ if(n.includes("pacote")){const hoje=new Date().toLocaleDateString("pt-BR"),l=registros().filter(x=>new Date(x.t).toLocaleDateString("pt-BR")===hoje&&(!logado||x.p===logado));return `Você contou ${l.length} pacote(s) hoje.`+(l.length?"\n"+l.map(x=>"• "+x.r+(x.n?", "+x.n:"")+(x.b?" · "+x.b:"")).join("\n"):"")}
+ const b=[...new Set(all().map(x=>x.b))].find(x=>n.includes(norm(x)));
+ if(b&&(n.includes("rua")||n.includes("bairro")))return `Ruas em ${b}:\n`+all().filter(x=>x.b===b).sort(porNome).map(x=>"• "+x.r).join("\n");
+ const rua=t.replace(/qual( e| é)?( o)? bairro( da| de| do)?/i,"").replace(/\?/g,"").trim();
+ const num=(rua.match(/(\d{1,6})\s*$/)||[])[1]||"";
+ const{l}=procurar(rua.replace(/,?\s*\d+\s*$/,""));
+ if(l.length){const pn=l.filter(x=>numOk(x.n,+num||null));const c=pn.length?pn:l;return [...new Set(c.map(x=>`${x.r}${num?", "+num:""} fica em ${x.b}, ${x.c}/SC.`))].join("\n")+(c.length>1?"\nConfira o número, tem mais de uma possibilidade.":"")}
+ return "Não achei essa rua cadastrada. Tenta escrever só o nome da rua e o número, ou usa o botão Procurar na internet na pesquisa.";
+}
+const enviar=()=>{const v=$("cmsg").value.trim();if(!v)return;fala(v,true);$("cmsg").value="";setTimeout(()=>fala(responder(v)),250)};
+$("cenv").onclick=enviar;$("cmsg").onkeydown=e=>{if(e.key==="Enter")enviar()};
 </script></body>
 </html>
