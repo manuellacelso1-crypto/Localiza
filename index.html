@@ -451,5 +451,10 @@ const foto3=p=>`<img src="${p[2]?"7B6C5039-6C8F-4A4D-81A9-EF3EBDCE6AA6.png":"D60
 $("perfis").innerHTML=PERFIS.map(p=>`<button data-p="${p[0]}">${foto3(p)}${p[0]}</button>`).join("");
 entrar=n=>{logado=n;set("perfil",n);const p=PERFIS.find(x=>x[0]===n);$("eu").innerHTML=p?foto3(p)+p[0]:"Perfil";$("pd").close()};
 if(logado)entrar(logado),$("pd").close();
+</script><script>
+const foto4=p=>`<img src="${p[2]?"7B6C5039-A213-4E48-868F-367ABD61C450.png":"D6046BB4-B294-4205-917B-751DA73F4C15.png"}" alt="${p[0]}">`;
+$("perfis").innerHTML=PERFIS.map(p=>`<button data-p="${p[0]}">${foto4(p)}${p[0]}</button>`).join("");
+entrar=n=>{logado=n;set("perfil",n);const p=PERFIS.find(x=>x[0]===n);$("eu").innerHTML=p?foto4(p)+p[0]:"Perfil";$("pd").close()};
+if(logado)entrar(logado),$("pd").close();
 </script></body>
 </html>
