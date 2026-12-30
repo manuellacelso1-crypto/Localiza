@@ -357,5 +357,46 @@ $("lv").onclick=()=>{location.hash=""};
 pagina();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
-</body>
+<script>
+$("ec").innerHTML=opcoes("Cidade (se souber)");render();
+procurarNet=async(rua,cidade,aviso,botao,depois)=>{
+ const diz=t=>aviso.textContent=t;botao.disabled=true;diz("Procurando na internet…");
+ try{
+  const cidades=cidade?[cidade]:CIDADES;let achou=null;
+  for(const c of cidades){
+   const u="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=br&q="+encodeURIComponent(rua+", "+c+", SC, Brasil");
+   const r=await fetch(u);const l=await r.json();
+   for(const p of l){const a=p.address||{},cid=a.city||a.town||a.village||a.municipality||"",b=a.suburb||a.neighbourhood||a.city_district||a.quarter||"";
+    if(norm(cid)===norm(c)&&b&&a.road&&key(a.road).includes(key(rua).split(" ")[0])){achou={r:a.road,b,c};break}}
+   if(achou)break;
+  }
+  if(!achou)return diz("Não achei essa rua no mapa, então não salvei nada. Se você souber o bairro, use + Adicionar Rua.");
+  const x=clean({r:achou.r,b:achou.b,c:achou.c,o:"Encontrada na internet, confirmar."});
+  if(!all().some(y=>key(y.r)===key(x.r)&&y.b===x.b&&y.c===x.c)){mine.push(x);if(!set("ruas",mine)){depois(x.r,x.c);return diz("Achei, mas o navegador não deixou salvar.")}}
+  depois(x.r,x.c);diz(x.r+": "+x.b+", "+x.c+". Está salva; confirme na primeira entrega.");
+ }catch{diz("A busca falhou. Confira a internet e tente de novo.")}
+ finally{botao.disabled=false}
+};
+lerImagem=async(blob,codigo)=>{
+ const id=++pedido;$("res").innerHTML="";
+ if(!codigo&&window.ZXing){const u=URL.createObjectURL(blob);try{codigo=(await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(u)).getText()}catch{}URL.revokeObjectURL(u)}
+ st("Lendo a etiqueta… pode demorar um pouquinho na primeira vez.");
+ try{
+  if(!window.Tesseract)await new Promise((ok,err)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=ok;s.onerror=err;document.head.append(s)});
+  const{data}=await Tesseract.recognize(blob,"por");
+  if(id!==pedido)return;
+  const txt=data.text||"",nt=norm(txt);
+  const cep=(txt.match(/\d{5}-?\d{3}/)||[""])[0];
+  const cidade=CIDADES.find(c=>nt.includes(norm(c)))||"";
+  const bairro=[...new Set(all().map(x=>x.b))].find(b=>b.length>3&&nt.includes(norm(b)))||"";
+  let rua=[...new Set(all().map(x=>x.r))].find(r=>nt.includes(norm(r.split("/")[0])))||"";
+  let numero="";
+  if(!rua){const m=txt.match(/(rua|avenida|av\.?|rodovia|estrada|pra[çc]a)\s+([^\n,]{3,60})/i);if(m)rua=(m[1]+" "+m[2]).replace(/\s+\d.*$/,"").trim()}
+  const mn=txt.match(new RegExp(norm(rua).slice(0,20).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[^0-9]{0,10}(\\d{1,6})"))||txt.match(/n[ºo°.]?\s*(\d{1,6})/i);
+  if(mn)numero=mn[1];
+  if(!rua){st("Não consegui ler a rua. Tire outra foto, mais perto e com boa luz, ou digite o endereço."+(codigo?" Código lido: "+codigo:""));return}
+  mostrar({rua,numero,bairro,cidade,cep},codigo);
+ }catch{if(id===pedido)st("Não consegui ler agora. Confira a internet e tente de novo, ou digite o endereço.")}
+};
+</script></body>
 </html>
