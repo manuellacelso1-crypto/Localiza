@@ -442,5 +442,14 @@ function responder(t){
 }
 const enviar=()=>{const v=$("cmsg").value.trim();if(!v)return;fala(v,true);$("cmsg").value="";setTimeout(()=>fala(responder(v)),250)};
 $("cenv").onclick=enviar;$("cmsg").onkeydown=e=>{if(e.key==="Enter")enviar()};
+</script><script>
+const css2=document.createElement("style");css2.textContent=`
+#perfis img,#eu img{width:58px;height:58px;object-fit:cover;object-position:top;border-radius:50%;display:block;margin:0 auto 6px}
+#eu img{width:34px;height:34px;margin:0}
+`;document.head.append(css2);
+const foto3=p=>`<img src="${p[2]?"7B6C5039-6C8F-4A4D-81A9-EF3EBDCE6AA6.png":"D6046BB4-B294-4205-917B-751DA73F4C15.png"}" alt="${p[0]}">`;
+$("perfis").innerHTML=PERFIS.map(p=>`<button data-p="${p[0]}">${foto3(p)}${p[0]}</button>`).join("");
+entrar=n=>{logado=n;set("perfil",n);const p=PERFIS.find(x=>x[0]===n);$("eu").innerHTML=p?foto3(p)+p[0]:"Perfil";$("pd").close()};
+if(logado)entrar(logado),$("pd").close();
 </script></body>
 </html>
